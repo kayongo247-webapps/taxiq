@@ -1,0 +1,19 @@
+# Monorepo root. taxiq/ and db/ each have their own .gitignore for their
+# own node_modules, .env, and build output — this file only covers things
+# at the repo root itself.
+
+# Local restore-drill / backup staging (never the source of truth — the
+# off-platform copy in object storage is)
+/backups/
+*.sql.gz
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Claude Code session-internal state — not project config
+.claude/*.lock

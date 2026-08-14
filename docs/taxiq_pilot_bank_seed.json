@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "seed_version": "1.0",
+    "generated": "2026-07-06",
+    "generator": "Claude (Anthropic) — original items, not ICPAR past papers",
+    "review_policy": "Items with confidence=needs_expert_review must be signed off by a qualified CPA before production.",
+    "disclaimer": "Independent practice content. Verify current rules with RRA (rra.gov.rw) and ICPAR."
+  },
+
+  "rates_config": {
+    "version": "RW-2026.1",
+    "verified_date": "2026-07-06",
+    "country": "RW",
+    "paye_monthly_bands": [
+      {"from": 0, "to": 60000, "rate": 0.00},
+      {"from": 60001, "to": 100000, "rate": 0.10},
+      {"from": 100001, "to": 200000, "rate": 0.20},
+      {"from": 200001, "to": null, "rate": 0.30}
+    ],
+    "cit_standard_rate": 0.28,
+    "cit_note": "28% from 2024 (Law No. 051/2023, gazetted 14 Sep 2023). 30% applies only to income generated up to 2023. Government target: 20% medium term. YOUR APP CURRENTLY SHOWS 30% — FIX.",
+    "cit_newly_listed": {"ge_40pct_public": 0.20, "ge_30pct_public": 0.25, "duration_years": 5},
+    "micro_enterprise": {"turnover_below": 12000000, "regime": "flat amounts by turnover band"},
+    "small_business": {"turnover_from": 12000000, "turnover_to": 20000000, "regime": "3% lump sum on turnover"},
+    "microfinance_cit": {"rate": 0.00, "duration_years": 5, "condition": "approved by competent authorities"},
+    "loss_carryforward_years": 5,
+    "vat_standard_rate": 0.18,
+    "vat_registration_threshold_annual": 20000000,
+    "vat_filing_deadline": "15th of following month",
+    "paye_remittance_deadline": "15th of following month",
+    "cit_annual_return": "within 3 months after financial year end",
+    "rssb_2026": {
+      "pension_total": 0.12,
+      "pension_employee": 0.06,
+      "pension_employer": 0.06,
+      "pension_trajectory": "rising ~2%/yr to 20% total by 2030",
+      "pension_base_note": "base includes transport allowance since 2025 reform",
+      "maternity_employee": 0.003,
+      "maternity_employer": 0.003,
+      "occupational_hazard_employer": 0.02
+    },
+    "wht_general_rate": 0.15,
+    "wht_general_confidence": "verified",
+    "wht_public_tenders": {"rate": 0.03, "confidence": "needs_expert_review"},
+    "wht_imports": {"rate": 0.05, "confidence": "needs_expert_review"}
+  },
+
+  "items": [
+    {
+      "id": "RWTAX-PAYE-0001", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-PAYE",
+      "level": "foundation", "difficulty": 1,
+      "stem": "Under Rwanda's PAYE regime, what monthly employment income is taxed at 0%?",
+      "options": ["Up to RWF 30,000", "Up to RWF 60,000", "Up to RWF 100,000", "Up to RWF 200,000"],
+      "answer": "Up to RWF 60,000",
+      "explanation": "The tax-free band was doubled from RWF 30,000 to RWF 60,000 per month in the 2023 reform. Income of RWF 60,001–100,000 is taxed at 10%, 100,001–200,000 at 20%, and above 200,000 at 30%.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA PAYE guidance", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep", "module:PAYE_WHT_CIT_PIT"]
+    },
+    {
+      "id": "RWTAX-PAYE-0002", "bank": "QB-RWTAX", "type": "calc", "syllabus_area": "RW-PAYE",
+      "level": "intermediate", "difficulty": 3,
+      "stem": "An employee earns RWF 350,000 gross per month. Compute the monthly PAYE (ignore RSSB).",
+      "options": ["RWF 69,000", "RWF 84,000", "RWF 105,000", "RWF 45,000"],
+      "answer": "RWF 69,000",
+      "explanation": "Band-by-band: first 60,000 @ 0% = 0; next 40,000 (60k–100k) @ 10% = 4,000; next 100,000 (100k–200k) @ 20% = 20,000; remaining 150,000 (200k–350k) @ 30% = 45,000. Total = 69,000.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA PAYE bands", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep", "tool:tax_calculator"]
+    },
+    {
+      "id": "RWTAX-PAYE-0003", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-ADMIN",
+      "level": "foundation", "difficulty": 1,
+      "stem": "By when must an employer remit PAYE withheld in March to RRA?",
+      "options": ["31 March", "15 April", "30 April", "15 May"],
+      "answer": "15 April",
+      "explanation": "PAYE must be declared and remitted via E-Tax by the 15th of the month following the month in which salaries were paid. Late remittance attracts penalties and interest.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:tax_calendar"]
+    },
+    {
+      "id": "RWTAX-RSSB-0004", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-RSSB",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "Following the 2025 reform, what is the TOTAL RSSB pension contribution rate in 2026, and how is it split?",
+      "options": ["6% total (3% + 3%)", "12% total (6% employee + 6% employer)", "15% total (7.5% + 7.5%)", "20% total (10% + 10%)"],
+      "answer": "12% total (6% employee + 6% employer)",
+      "explanation": "Pension contributions doubled from 6% to 12% total in 2025, split equally. The rate is scheduled to rise ~2% annually toward 20% by 2030. Since the reform, the contribution base also includes transport allowance.",
+      "rates_version": "RW-2026.1", "source_ref": "RSSB 2025 reform", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:payroll_register"]
+    },
+    {
+      "id": "RWTAX-RSSB-0005", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-RSSB",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "Which RSSB contribution is borne by the employer ALONE?",
+      "options": ["Pension", "Maternity", "Occupational hazard (2%)", "Medical scheme"],
+      "answer": "Occupational hazard (2%)",
+      "explanation": "Occupational hazard is 2% employer-only. Pension (6%+6%) and maternity (0.3%+0.3%) are shared equally between employee and employer.",
+      "rates_version": "RW-2026.1", "source_ref": "RSSB", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:payroll_register"]
+    },
+    {
+      "id": "RWTAX-VAT-0006", "bank": "QB-RWTAX", "type": "calc", "syllabus_area": "RW-VAT",
+      "level": "foundation", "difficulty": 2,
+      "stem": "A VAT-inclusive invoice totals RWF 1,180,000. How much VAT does it contain (standard rate 18%)?",
+      "options": ["RWF 212,400", "RWF 180,000", "RWF 152,542", "RWF 118,000"],
+      "answer": "RWF 180,000",
+      "explanation": "VAT-inclusive extraction uses the fraction 18/118: 1,180,000 × 18/118 = 180,000. Net amount = 1,000,000. (Note: 18% of the gross, 212,400, is the classic trap.)",
+      "rates_version": "RW-2026.1", "source_ref": "RRA VAT", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:tax_calculator"]
+    },
+    {
+      "id": "RWTAX-VAT-0007", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-VAT",
+      "level": "foundation", "difficulty": 1,
+      "stem": "At what annual turnover does VAT registration become mandatory in Rwanda?",
+      "options": ["RWF 12 million", "RWF 20 million", "RWF 50 million", "RWF 100 million"],
+      "answer": "RWF 20 million",
+      "explanation": "Registration is compulsory once taxable turnover exceeds RWF 20 million in a year (voluntary registration is possible below the threshold). VAT returns and payment are due by the 15th of the following month.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA VAT", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "module:VAT_EBM"]
+    },
+    {
+      "id": "RWTAX-CIT-0008", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-CIT",
+      "level": "foundation", "difficulty": 2,
+      "stem": "What is Rwanda's STANDARD corporate income tax rate for income generated from 2024 onward?",
+      "options": ["30%", "28%", "25%", "20%"],
+      "answer": "28%",
+      "explanation": "Law No. 051/2023 (gazetted 14 September 2023) cut the standard CIT rate from 30% to 28%, applying from 2024. 30% applies only to income generated up to 2023. Government has announced a medium-term target of 20%.",
+      "rates_version": "RW-2026.1", "source_ref": "Law 051/2023; RRA CIT page", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep", "tool:tax_calculator"]
+    },
+    {
+      "id": "RWTAX-CIT-0009", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-INCENTIVES",
+      "level": "advanced", "difficulty": 3,
+      "stem": "A company newly listed on the Rwandan capital market sells 45% of its shares to the public. Its CIT rate for the first five years from listing is:",
+      "options": ["28%", "25%", "20%", "0%"],
+      "answer": "20%",
+      "explanation": "Newly listed companies pay 20% if at least 40% of shares are sold to the public, or 25% if at least 30% are sold, for five years from listing.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA CIT page", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep"]
+    },
+    {
+      "id": "RWTAX-SMALLBIZ-0010", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-SMALLBIZ",
+      "level": "intermediate", "difficulty": 3,
+      "stem": "A trader's annual turnover is RWF 15 million. Under Rwanda's income tax regimes, the trader:",
+      "options": ["Pays CIT at 28% on profit", "Pays a 3% lump sum on turnover", "Pays flat tax amounts by turnover band", "Is exempt from income tax"],
+      "answer": "Pays a 3% lump sum on turnover",
+      "explanation": "Small businesses with turnover between RWF 12M and 20M pay a 3% lump-sum tax on turnover. Micro-enterprises below RWF 12M pay flat amounts by band; the real regime (28% on profit) applies above.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA / PwC Tax Summaries", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep"]
+    },
+    {
+      "id": "RWTAX-CIT-0011", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-CIT",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "For how many years may business losses generally be carried forward in Rwanda?",
+      "options": ["3 years", "5 years", "7 years", "Indefinitely"],
+      "answer": "5 years",
+      "explanation": "Tax losses can generally be carried forward to offset future taxable profits for up to five tax periods.",
+      "rates_version": "RW-2026.1", "source_ref": "Income Tax Law", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep"]
+    },
+    {
+      "id": "RWTAX-ADMIN-0012", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-ADMIN",
+      "level": "foundation", "difficulty": 2,
+      "stem": "A company's financial year ends 31 December 2025. Its annual CIT declaration is due by:",
+      "options": ["31 January 2026", "28 February 2026", "31 March 2026", "30 June 2026"],
+      "answer": "31 March 2026",
+      "explanation": "The annual CIT return with supporting financial statements is due within three months after the end of the financial year.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:tax_calendar"]
+    },
+    {
+      "id": "RWTAX-WHT-0013", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-WHT",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "Rwanda's general withholding tax rate on dividends, interest and royalties is:",
+      "options": ["5%", "10%", "15%", "18%"],
+      "answer": "15%",
+      "explanation": "The general WHT rate is 15%, subject to reduction under an applicable Double Taxation Agreement (e.g., EAC treaty rates) where the recipient provides a certificate of residence.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA WHT", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:dta_calculator"]
+    },
+    {
+      "id": "RWTAX-INCENT-0014", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-INCENTIVES",
+      "level": "advanced", "difficulty": 3,
+      "stem": "Approved deposit-taking microfinance institutions pay CIT at what rate for their first five years?",
+      "options": ["0%", "3%", "15%", "28%"],
+      "answer": "0%",
+      "explanation": "Approved microfinance institutions enjoy a 0% CIT rate for five years from approval, renewable under conditions set by Ministerial Order.",
+      "rates_version": "RW-2026.1", "source_ref": "RRA CIT page", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone"]
+    },
+    {
+      "id": "RWTAX-WHT-0015", "bank": "QB-RWTAX", "type": "mcq", "syllabus_area": "RW-WHT",
+      "level": "advanced", "difficulty": 4,
+      "stem": "Payments to suppliers under public tenders in Rwanda attract withholding tax of:",
+      "options": ["0%", "3%", "5%", "15%"],
+      "answer": "3%",
+      "explanation": "Public tender payments attract a 3% WHT on the invoice amount (distinct from the 15% general WHT and the 5% WHT on imports).",
+      "rates_version": "RW-2026.1", "source_ref": "RRA", "confidence": "needs_expert_review",
+      "verified_date": null, "feeds": ["quiz_zone"]
+    },
+
+    {
+      "id": "FA-JOURNAL-0016", "bank": "QB-FA", "type": "mcq", "syllabus_area": "FA-DOUBLE-ENTRY",
+      "level": "foundation", "difficulty": 1,
+      "stem": "Rwanda Traders Ltd pays May office rent of RWF 300,000 in cash. The correct journal entry is:",
+      "options": ["DR [1001] Cash 300,000 / CR [5200] Rent 300,000", "DR [5200] Rent 300,000 / CR [1001] Cash 300,000", "DR [2001] Creditors 300,000 / CR [1001] Cash 300,000", "DR [5200] Rent 300,000 / CR [2001] Creditors 300,000"],
+      "answer": "DR [5200] Rent 300,000 / CR [1001] Cash 300,000",
+      "explanation": "Expenses increase with a debit; the asset Cash decreases with a credit. Account codes follow the TaxIQ chart of accounts.",
+      "rates_version": null, "source_ref": "Double-entry principles", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:bookkeeping_sandbox", "module:Bookkeeping_Fundamentals"]
+    },
+    {
+      "id": "FA-CONTRA-0017", "bank": "QB-FA", "type": "mcq", "syllabus_area": "FA-COA",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "In the chart of accounts, [1510] Accumulated Depreciation is best described as:",
+      "options": ["An expense that increases with a debit", "A liability that increases with a credit", "A contra-asset whose credit balance reduces asset value", "Equity that increases with a credit"],
+      "answer": "A contra-asset whose credit balance reduces asset value",
+      "explanation": "Accumulated depreciation sits in the asset section but carries a credit balance, offsetting the cost of equipment. The depreciation charge itself is the expense [5400].",
+      "rates_version": null, "source_ref": "Accounting fundamentals", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:bookkeeping_sandbox"]
+    },
+    {
+      "id": "FA-TB-0018", "bank": "QB-FA", "type": "mcq", "syllabus_area": "FA-TRIAL-BALANCE",
+      "level": "foundation", "difficulty": 2,
+      "stem": "A trial balance balances (total DR = total CR). Which error could STILL exist?",
+      "options": ["A journal entry posted with unequal debits and credits", "An arithmetic error in one ledger account only", "A transaction completely omitted from the books", "A single-sided posting"],
+      "answer": "A transaction completely omitted from the books",
+      "explanation": "Errors of complete omission (and errors of principle, compensating errors, or posting to the wrong account of the correct type) do not disturb DR = CR. The trial balance proves arithmetic equality, not completeness or correctness.",
+      "rates_version": null, "source_ref": "Accounting fundamentals", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep"]
+    },
+    {
+      "id": "FA-VATPAYABLE-0019", "bank": "QB-FA", "type": "mcq", "syllabus_area": "FA-COA",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "A shop sells goods for RWF 118,000 cash including 18% VAT. The correct entry is:",
+      "options": ["DR Cash 118,000 / CR Sales 118,000", "DR Cash 118,000 / CR Sales 100,000, CR [2100] VAT Payable 18,000", "DR Cash 100,000 / CR Sales 100,000", "DR Cash 118,000 / CR Sales 118,000, DR VAT expense 18,000"],
+      "answer": "DR Cash 118,000 / CR Sales 100,000, CR [2100] VAT Payable 18,000",
+      "explanation": "Output VAT is not income — it's collected on behalf of RRA, so it's a liability [2100]. Sales are recorded net. This links the bookkeeping module to the VAT module.",
+      "rates_version": "RW-2026.1", "source_ref": "Accounting + RRA VAT", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:bookkeeping_sandbox", "module:VAT_EBM"]
+    },
+    {
+      "id": "FA-RATIO-0020", "bank": "QB-FA", "type": "calc", "syllabus_area": "FA-RATIOS",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "Current assets RWF 12,000,000 (incl. inventory RWF 4,000,000); current liabilities RWF 6,000,000. The quick ratio is:",
+      "options": ["2.00", "1.33", "0.67", "1.50"],
+      "answer": "1.33",
+      "explanation": "Quick ratio = (CA − inventory) ÷ CL = (12M − 4M) ÷ 6M = 1.33. Above the 1.0 benchmark used in the Ratio Analyzer, indicating adequate liquid cover without relying on stock.",
+      "rates_version": null, "source_ref": "Ratio analysis", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:ratio_analyzer"]
+    },
+
+    {
+      "id": "AUD-WP-0021", "bank": "QB-AUDIT", "type": "mcq", "syllabus_area": "AUD-DOCUMENTATION",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "The PRIMARY purpose of audit working papers is to:",
+      "options": ["Satisfy the client's board", "Provide evidence that the audit was planned and performed in accordance with ISAs", "Replace the client's accounting records", "Support the audit fee negotiation"],
+      "answer": "Provide evidence that the audit was planned and performed in accordance with ISAs",
+      "explanation": "Working papers document the basis for the auditor's report and evidence compliance with ISAs; they support supervision, review, and quality management.",
+      "rates_version": null, "source_ref": "ISA 230", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "module:Audit_Documentation", "tool:audit_check"]
+    },
+    {
+      "id": "AUD-RATIO-0022", "bank": "QB-AUDIT", "type": "mcq", "syllabus_area": "AUD-RISK",
+      "level": "advanced", "difficulty": 4,
+      "stem": "During planning, the auditor notes the client's current ratio fell from 2.1 to 0.9 and interest cover from 5.0 to 1.2. The MOST significant implication is:",
+      "options": ["Increased risk of inventory obsolescence", "Doubt over the going concern assumption", "Overstatement of revenue", "Understated payroll costs"],
+      "answer": "Doubt over the going concern assumption",
+      "explanation": "Sharp deterioration in liquidity and interest cover are classic going-concern indicators, prompting additional procedures and possible report modification. (This item deliberately bridges the Ratio Analyzer and the audit module.)",
+      "rates_version": null, "source_ref": "ISA 570", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "cpa_prep", "tool:ratio_analyzer"]
+    },
+
+    {
+      "id": "EAC-DTA-0023", "bank": "QB-EAC", "type": "mcq", "syllabus_area": "EAC-DTA",
+      "level": "intermediate", "difficulty": 2,
+      "stem": "For a Ugandan recipient to benefit from the reduced EAC treaty WHT rate on a dividend paid from Rwanda, they must generally provide:",
+      "options": ["A tax clearance certificate from RRA", "A certificate of residence from their home tax authority", "An EBM invoice", "A bank guarantee"],
+      "answer": "A certificate of residence from their home tax authority",
+      "explanation": "Treaty relief requires proof the recipient is tax-resident in the treaty partner state; without it, the paying country applies its domestic WHT rate (15% in Rwanda) instead of the treaty rate.",
+      "rates_version": "RW-2026.1", "source_ref": "EAC DTA practice", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["quiz_zone", "tool:dta_calculator"]
+    },
+
+    {
+      "id": "ETH-SCN-0024", "bank": "QB-ETHICS", "type": "scenario", "syllabus_area": "ETH-INTEGRITY",
+      "level": "intermediate", "difficulty": 3,
+      "stem": "SCENARIO — The Two Sales Files. You are the accountant of a Kigali retailer. The owner shows you two sales records: the EBM-invoiced sales and a notebook of un-invoiced cash sales, and asks you to prepare the VAT return using only the EBM figures. He says: 'Everyone does it, and we'll fix it next year.'",
+      "decision_points": [
+        {"prompt": "Your first response?", "options": ["Prepare the return as instructed to keep the client", "Explain that omitting cash sales is tax evasion and you cannot be associated with the return", "Prepare it but keep a private note protecting yourself", "Resign immediately without explanation"], "best": 1,
+         "debrief": "Integrity and professional behavior prohibit association with information the accountant knows is materially false. Silence or private notes do not cure the association."},
+        {"prompt": "The owner insists and offers a bonus. Now what?", "options": ["Accept — the amount is small", "Decline, document the discussion, and explain the penalty and audit exposure to the owner", "Report him to RRA immediately without further discussion", "Ask a junior to prepare it instead"], "best": 1,
+         "debrief": "The bonus creates a self-interest threat on top of the intimidation threat. The professional response is to decline, document, educate on consequences, and consider disengagement if the client persists. Delegating the misconduct transfers, not resolves, the breach."}
+      ],
+      "iesba_principles": ["integrity", "professional behavior", "objectivity"],
+      "rates_version": "RW-2026.1", "source_ref": "IESBA Code (conceptual framework)", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["simulations", "ethics_lab", "cpd"]
+    },
+    {
+      "id": "ETH-SCN-0025", "bank": "QB-ETHICS", "type": "scenario", "syllabus_area": "ETH-INDEPENDENCE",
+      "level": "advanced", "difficulty": 4,
+      "stem": "SCENARIO — Auditing Your Own Numbers. Your small firm prepared monthly bookkeeping for Gasabo Foods Ltd all year. The company now asks the same firm to audit those financial statements 'since you already know the books.'",
+      "decision_points": [
+        {"prompt": "What threat does this create?", "options": ["Advocacy threat", "Self-review threat", "Familiarity threat only", "No threat — efficiency is a benefit"], "best": 1,
+         "debrief": "Auditing records your own firm prepared is the textbook self-review threat: the auditor may not appropriately evaluate their own prior work."},
+        {"prompt": "The engagement is lucrative for a small firm. The appropriate action is:", "options": ["Accept with an internal 'Chinese wall'", "Accept but disclose in the audit report", "Decline the audit, or ensure the bookkeeping and audit are performed by different firms/safeguarded per the Code", "Accept because the client consented"], "best": 2,
+         "debrief": "For significant self-review threats on audit clients, safeguards may be insufficient; declining one of the two services is often the only acceptable answer. Client consent does not eliminate independence threats."}
+      ],
+      "iesba_principles": ["objectivity", "independence"],
+      "rates_version": null, "source_ref": "IESBA Code / ISQM context", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["simulations", "ethics_lab", "cpd"]
+    },
+
+    {
+      "id": "SIM-CASE-0026", "bank": "SIM", "type": "journal_case", "syllabus_area": "FA-MONTH-END",
+      "level": "intermediate", "difficulty": 3,
+      "title": "Month-End at Nyarugenge Supplies Ltd",
+      "brief": "Post the five May 2026 transactions in the Bookkeeping Sandbox, then confirm the trial balance.",
+      "transactions": [
+        {"date": "2026-05-01", "desc": "Owner invests capital by bank transfer", "amount": 5000000, "expected": [{"acct": "1002", "dr": 5000000}, {"acct": "3001", "cr": 5000000}]},
+        {"date": "2026-05-03", "desc": "Buys inventory on credit from supplier", "amount": 2000000, "expected": [{"acct": "1200", "dr": 2000000}, {"acct": "2001", "cr": 2000000}]},
+        {"date": "2026-05-10", "desc": "Cash sales incl. 18% VAT", "amount": 1180000, "expected": [{"acct": "1001", "dr": 1180000}, {"acct": "4001", "cr": 1000000}, {"acct": "2100", "cr": 180000}]},
+        {"date": "2026-05-15", "desc": "Pays May salaries by bank", "amount": 800000, "expected": [{"acct": "5100", "dr": 800000}, {"acct": "1002", "cr": 800000}]},
+        {"date": "2026-05-28", "desc": "Pays supplier half of balance owed by bank", "amount": 1000000, "expected": [{"acct": "2001", "dr": 1000000}, {"acct": "1002", "cr": 1000000}]}
+      ],
+      "expected_trial_balance": {"total_dr": 9980000, "total_cr": 9980000},
+      "learning_points": ["Capital vs income", "Output VAT as liability [2100]", "Creditors control", "TB equality after mixed transactions"],
+      "rates_version": "RW-2026.1", "source_ref": "Original case", "confidence": "verified",
+      "verified_date": "2026-07-06", "feeds": ["simulations", "tool:bookkeeping_sandbox"]
+    }
+  ]
+}

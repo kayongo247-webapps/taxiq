@@ -1,0 +1,495 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/*
+ * ─────────────────────────────────────────────────────────────────────────
+ * UMURONGO — "the ruled ledger" · Phase 9 design system
+ * Palette update: brand colours copied from the live taxiq.africa marketing
+ * site (design tokens read directly from its computed CSS custom
+ * properties). That site is dark-only — no light variant existed to copy —
+ * so :root below is an adapted, AA-checked derivation of the same
+ * yellow-green brand hue, not a copy. See the contrast note on --primary.
+ * ─────────────────────────────────────────────────────────────────────────
+ * See docs/DESIGN.md for the fuller rationale. The short version:
+ *
+ *  • DARK IS THE DEFAULT now (matches the live brand site and the product
+ *    decision to lead with it). Light mode is fully supported — the toggle
+ *    is unchanged — for the same equatorial-glare reason Phase 9 documented.
+ *
+ *  • Depth comes from HAIRLINE RULES (var(--border)), not shadows. That is the
+ *    ledger reference, and it is free under the performance budget.
+ *
+ *  • ONE brand accent — taxiq.africa's signature lime (var(--primary)) — used
+ *    for buttons, links, focus. In dark mode it is used exactly as the brand
+ *    site uses it (bright lime text/fill on near-black — 17:1 contrast). On
+ *    a WHITE page that same lime is close to unreadable (1.05:1) and an
+ *    invisible focus ring is a real accessibility regression, not a look —
+ *    so :root uses a deepened olive in the same hue family instead, checked
+ *    at 4.6–6.5:1 against every background it sits on. Same brand hue, tuned
+ *    per background the way any dark-first brand's light mode has to be.
+ *
+ *  • The four gate tiers (free / pack / premium / firm) are distinguished by
+ *    FILL, BORDER, and ICON — not hue alone — so they survive greyscale and
+ *    colour-blindness, and none of them is lime, so none collides with the
+ *    brand accent. Gate tokens live below and are consumed by GateBadge.
+ *    `--gate-firm` is the brand site's own `--firm` blue-grey token — a
+ *    genuine semantic match, not a coincidence.
+ *
+ * Every colour pair here was checked for WCAG AA at the text sizes actually
+ * used before being committed (scratch contrast script). Nothing in this
+ * file changes a calculation, rate, gate, or payment behaviour.
+ */
+
+:root {
+  /* ── LIGHT (alternative, via toggle) — ledger paper, brand-adapted ──── */
+  --background: #fafaf9; /* cool near-white, deliberately NOT warm cream */
+  --foreground: #14171a; /* soft ink-black, not pure #000 */
+  --primary: #5c6300; /* deepened brand lime — 6.2:1 on bg, 6.5:1 on white */
+  --primary-foreground: #ffffff;
+  --primary-tint: rgba(92, 99, 0, 0.08);
+  --secondary: #5c6300;
+  --secondary-foreground: #ffffff;
+  --accent: #707800; /* lighter olive for hover states — 4.6:1 on bg */
+  --accent-foreground: #ffffff;
+  --muted: #f0eee9;
+  --muted-foreground: #5b5b58; /* 6.8:1 on card — AA at small sizes */
+  --card: #ffffff;
+  --card-foreground: #14171a;
+  --border: #dcd8cf; /* the ledger hairline rule */
+  --input: #dcd8cf;
+  --ring: #5c6300;
+  --radius: 0.75rem;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --success: #1f7a4d; /* its OWN green — success only, never a gate */
+  --success-tint: rgba(31, 122, 77, 0.1);
+  --warning: #92400e; /* deep amber — 7:1 on card */
+  --warning-tint: rgba(146, 64, 14, 0.1);
+  --danger: #b91c1c;
+  --danger-tint: rgba(185, 28, 28, 0.1);
+
+  /* Gate tokens — see GateBadge. Each tier: text / fill / border. */
+  --gate-free: #5b5b58;
+  --gate-pack: #7d621a; /* 5.2:1 on --gate-pack-bg (#fbf3df) — was 4.42:1, failed AA at 11px bold */
+  --gate-pack-bg: #fbf3df;
+  --gate-pack-border: #e4c77e;
+  --gate-premium: #1e3a5f;
+  --gate-premium-bg: #e8eef4;
+  --gate-premium-border: #b9cbdd;
+  --gate-firm: #3d5a73; /* blue-grey, derived from the brand site's --firm token — 6.9:1 on bg */
+  --gate-firm-bg: #eaf0f4;
+  --gate-firm-border: #c3d3dd;
+
+  /* Back-compat aliases for existing `text-firm`/`bg-free`/`bg-premium`
+     Tailwind utilities — point them at the gate text colours. */
+  --free: var(--gate-free);
+  --premium: var(--gate-premium);
+  --firm: var(--gate-firm);
+
+  /* Paper-level accents for the CPA paper cards (light) */
+  --level-foundation: #1e5fa8;
+  --level-intermediate: #1f7a4d;
+  --level-advanced: #6d3fb0;
+
+  --card-shadow: 0 1px 2px rgba(20, 23, 26, 0.04);
+}
+
+.dark {
+  /* ── DARK (default) — copied from taxiq.africa's own CSS variables ──── */
+  --background: #111110; /* their --ink */
+  --foreground: #f4f4ec; /* their --text */
+  --primary: #f1ff38; /* their --accent — the signature brand lime */
+  --primary-foreground: #111110; /* their --accent-ink */
+  --primary-tint: rgba(241, 255, 56, 0.12);
+  --secondary: #f1ff38;
+  --secondary-foreground: #111110;
+  --accent: #d6ee22; /* their --accent2, used here for hover states */
+  --accent-foreground: #111110;
+  --muted: #1e1e1b; /* their --panel-2 */
+  --muted-foreground: #8e8e82; /* their --muted-2 */
+  --card: #181816; /* their --panel */
+  --card-foreground: #f4f4ec;
+  --border: #3b3b35; /* their --border */
+  --input: #3b3b35;
+  --ring: #f1ff38;
+
+  --success: #7be0a3; /* their --ok */
+  --success-tint: rgba(123, 224, 163, 0.12);
+  --warning: #ffa53d; /* kept distinctly orange, not yellow — a warning that
+    reads the same hue as the brand accent is the exact collision Phase 9
+    already fixed once (docs/DESIGN.md §1); not repeating it here */
+  --warning-tint: rgba(255, 165, 61, 0.12);
+  --danger: #ff5a4f; /* their --red */
+  --danger-tint: rgba(255, 90, 79, 0.14);
+
+  --gate-free: #ababa8;
+  --gate-pack: #e8be6c;
+  --gate-pack-bg: #241d10;
+  --gate-pack-border: #6b5a2e;
+  --gate-premium: #8fc0ea;
+  --gate-premium-bg: #14202e;
+  --gate-premium-border: #2e4b66;
+  --gate-firm: #9db4c7; /* their --firm, used verbatim */
+  --gate-firm-bg: #1a2530;
+  --gate-firm-border: #3a4e5e;
+
+  --free: var(--gate-free);
+  --premium: var(--gate-premium);
+  --firm: var(--gate-firm);
+
+  --level-foundation: #5b9be0;
+  --level-intermediate: #34d399;
+  --level-advanced: #a78bfa;
+
+  --card-shadow: none;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+
+  /*
+   * ACCESSIBILITY (Phase 9g): one focus-visible ring for the whole app.
+   * Keyboard focus gets a clear 2px ring in the brand colour; mouse clicks
+   * do NOT (":focus-visible", not ":focus"), so the ring never nags a mouse
+   * user. Anything that was a div-with-onClick and is now a real button/link
+   * inherits this for free.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  /* Kill the default outline only where we've replaced it with the ring above. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── The ledger motif: hairline rules as the primary divider ─────────── */
+  .ledger-rule {
+    border-top: 1px solid var(--border);
+  }
+
+  /* Gradients kept as tokens but flattened toward the restrained accent. */
+  .text-gradient-teal {
+    color: var(--primary);
+  }
+  .bg-teal-gradient {
+    background: var(--primary);
+  }
+
+  /*
+   * Card hover: a whisper of lift. In light mode a barely-there neutral
+   * shadow; in dark mode the shadow is invisible, so hover shifts the border
+   * instead (see .dark override). Never the lime glow it used to be.
+   */
+  .card-hover {
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(20, 23, 26, 0.08);
+  }
+  .dark .card-hover:hover {
+    box-shadow: none;
+    border-color: var(--primary);
+  }
+
+  .ticker-scroll {
+    animation: ticker 40s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes ticker {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  .fade-in {
+    animation: fadeIn 300ms ease forwards;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .pulse-dot {
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.8);
+    }
+  }
+  .countdown-digit {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-active {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .chip-inactive {
+    background-color: transparent;
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+
+  /*
+   * ── Gate badges ─────────────────────────────────────────────────────
+   * Distinguished by FILL + BORDER + (icon, added in GateBadge.tsx), never
+   * hue alone. FREE is the only outline-only tier — "costs nothing" reads as
+   * the absence of a fill. The other three are filled, in three unmistakably
+   * different hues that stay distinct in greyscale.
+   */
+  .badge-free {
+    background-color: transparent;
+    color: var(--gate-free);
+    border: 1px solid var(--gate-free);
+  }
+  .badge-pack {
+    background-color: var(--gate-pack-bg);
+    color: var(--gate-pack);
+    border: 1px solid var(--gate-pack-border);
+  }
+  .badge-premium {
+    background-color: var(--gate-premium-bg);
+    color: var(--gate-premium);
+    border: 1px solid var(--gate-premium-border);
+  }
+  .badge-firm {
+    background-color: var(--gate-firm-bg);
+    color: var(--gate-firm);
+    border: 1px solid var(--gate-firm-border);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    background-color: var(--card);
+    border: 1.5px solid var(--input);
+    border-radius: 0.5rem;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+    outline: none;
+  }
+  .input-field:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-tint);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition:
+      background-color 150ms ease,
+      transform 100ms ease;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary:hover {
+    background-color: var(--accent);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background-color: transparent;
+    color: var(--primary);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: background-color 150ms ease;
+    cursor: pointer;
+    border: 1.5px solid var(--primary);
+  }
+  .btn-secondary:hover {
+    background-color: var(--primary-tint);
+  }
+
+  /* btn-amber kept as an alias of the primary button (one used call site). */
+  .btn-amber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: 0.5rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    transition:
+      background-color 150ms ease,
+      transform 100ms ease;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-amber:hover {
+    background-color: var(--accent);
+  }
+  .btn-amber:active {
+    transform: scale(0.97);
+  }
+
+  .tab-active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    font-weight: 600;
+  }
+  .tab-inactive {
+    color: var(--muted-foreground);
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+  }
+
+  .sidebar-link-active {
+    background-color: var(--primary-tint);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .progress-bar-fill {
+    background: var(--primary);
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 600ms ease;
+  }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .paper-card-foundation {
+    border-left: 3px solid var(--level-foundation);
+  }
+  .paper-card-intermediate {
+    border-left: 3px solid var(--level-intermediate);
+  }
+  .paper-card-advanced {
+    border-left: 3px solid var(--level-advanced);
+  }
+
+  .announcement-bar {
+    background: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-bg {
+    background: none;
+  }
+}
+
+/*
+ * ACCESSIBILITY (Phase 9g): honour prefers-reduced-motion.
+ * The app ships four decorative animations — ticker, fade-in, pulse-dot, and
+ * Tailwind's spin (spin-slow / animate-spin). A user who has asked their OS to
+ * reduce motion gets NONE of them: the ledger ticker holds still, spinners
+ * become static, entrances appear instantly. Content never depends on motion
+ * to be understood, so removing it costs nothing.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-scroll {
+    animation: none !important;
+  }
+}

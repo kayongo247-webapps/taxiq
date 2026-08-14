@@ -1,0 +1,18 @@
+{
+  "name": "taxiq-db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TaxIQ Africa schema, migrations, and verification. Run from a local machine over Hostinger remote MySQL.",
+  "scripts": {
+    "migrate": "node scripts/migrate.mjs",
+    "migrate:status": "node scripts/migrate.mjs --status",
+    "migrate:dry": "node scripts/migrate.mjs --dry-run",
+    "verify": "node scripts/verify.mjs",
+    "generate:tools": "node scripts/generate-tools-seed.mjs",
+    "generate:pilot-items": "node scripts/generate-pilot-items-seed.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

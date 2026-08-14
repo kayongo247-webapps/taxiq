@@ -1,0 +1,10 @@
+node_modules/
+package-lock.json
+
+# Credentials — hPanel env vars only, never committed
+.env
+.env.*
+
+# Local dumps taken before destructive steps
+*.sql.gz
+backup-*.sql

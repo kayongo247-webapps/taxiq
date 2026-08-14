@@ -1,0 +1,52 @@
+# Node modules
+node_modules/
+# package-lock.json is DELIBERATELY COMMITTED, not ignored (Phase 11): without
+# it, hPanel's `npm install` resolves every ^-ranged dependency fresh on each
+# deploy, which can install a different tree than the one this app was ever
+# built or tested against. A committed lockfile is what makes "it built
+# successfully last time" mean anything on the next deploy.
+
+# Environment files — secrets belong in hPanel env vars, never in the repo
+.env
+.env.local
+.env.*.local
+
+# Next.js build output
+.next/
+out/
+
+# Production build
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Vercel deployment
+.vercel/
+
+# Optional: if using TypeScript
+*.tsbuildinfo
+
+# Optional: if using testing tools
+coverage/
+jest-test-results.json
+
+# Optional: if using IDEs
+.vscode/
+.idea/
+
+# Optional: if using TurboRepo or monorepo
+turbo/
+
+# Local backup staging (db/scripts/backup-db.mjs) — the off-platform copy in
+# object storage is the real backup; this is scratch space, never the source
+# of truth, and may contain a full database dump.
+/backups/
+db/scripts/*.local.*

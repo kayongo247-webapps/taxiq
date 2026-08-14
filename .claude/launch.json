@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "taxiq-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "taxiq/node_modules/next/dist/bin/next",
+        "dev",
+        "taxiq",
+        "-p",
+        "4028"
+      ],
+      "port": 4028
+    }
+  ]
+}
