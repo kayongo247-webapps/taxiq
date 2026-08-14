@@ -1,0 +1,57 @@
+name: Nightly database backup
+
+# WHY GITHUB ACTIONS, NOT AN HOSTINGER CRON JOB
+# docs/DEPLOY.md's unverified-items list includes "does Cloud Startup expose
+# a Cron Jobs feature for arbitrary scripts, and can it run a Node script
+# with its own dependencies". Nothing in Hostinger's published docs confirms
+# this either way. GitHub Actions' free tier gives a scheduled runner that is
+# verifiable right now, needs no Hostinger capability, and reaches Hostinger's
+# MySQL over the documented remote-MySQL access path. If Hostinger support
+# confirms a Cron Jobs feature that fits, db/scripts/backup-db.mjs can be
+# pointed at from there instead — the script itself does not care who calls it.
+
+on:
+  schedule:
+    # 01:15 UTC nightly — after Hostinger's own daily backup window (unstated
+    # exact time; running an hour after midnight avoids the two overlapping).
+    - cron: '15 1 * * *'
+  workflow_dispatch: {} # manual "Run workflow" button, for the restore drill
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mysql-client and rclone
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+          curl https://rclone.org/install.sh | sudo bash
+
+      - name: Configure rclone (Backblaze B2 remote)
+        run: |
+          mkdir -p ~/.config/rclone
+          cat > ~/.config/rclone/rclone.conf <<EOF
+          [b2]
+          type = b2
+          account = ${{ secrets.B2_ACCOUNT_ID }}
+          key = ${{ secrets.B2_APPLICATION_KEY }}
+          EOF
+
+      - name: Run backup
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          BACKUP_RCLONE_REMOTE: ${{ secrets.BACKUP_RCLONE_REMOTE }}
+        run: node db/scripts/backup-db.mjs
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -s -d "TaxIQ nightly backup FAILED — see https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            "${{ secrets.NTFY_TOPIC_URL }}" || true

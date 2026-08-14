@@ -31,68 +31,51 @@ Nothing else needed changing for this rule.
 
 ---
 
-## 2. Package and deploy manually (rule b)
+## 2. Connect the repo and deploy (rule b)
 
-**Decision: no GitHub, no CI. Every deploy is a ZIP built and uploaded by
-hand.** This is a deliberate choice, not a fallback forced by a missing repo —
-it means slightly more manual work per deploy (re-zip, re-upload, no
-one-click redeploy from a connected repo) in exchange for zero dependency on
-GitHub for anything, including the nightly backup (§4, also manual now). This
-app does not need git at all to build or run: `write-build-info.mjs` (§1's
-table) already falls back cleanly to a `nogit-<hash>` version string when
-`.git` is absent, which is the normal case for every ZIP deploy from here on
-— that fallback is expected, not an error.
+### 2.0 Prerequisite: push this repo to GitHub
 
-### 2.1 Build the ZIP
-
-From the `taxiq/` directory (the one containing `package.json` — not the
-repo root, if this checkout still has `docs/`, `db/`, etc. as siblings):
+**Local git is already set up** — this directory is a git repository with an
+initial commit (`git log` shows it). What's not done yet is the GitHub side,
+and that part needs your GitHub account, so it's yours to do:
 
 ```bash
-cd taxiq
-npm install
-npm run build   # proves the build succeeds locally before you ship it
+# On github.com: New repository → name it (e.g. "taxiq") → do NOT initialize
+# with a README, so the push below doesn't conflict with the existing commit.
+
+git remote add origin https://github.com/<your-account>/taxiq.git
+git branch -M main
+git push -u origin main
 ```
 
-Then zip the directory, **excluding**:
+Only once that push has succeeded does §2.1 step 2 below make sense to
+attempt in hPanel, and only once that push exists does §4 (the GitHub Actions
+nightly backup) have anywhere to run.
 
-- `node_modules/` — hPanel's `npm install` rebuilds this on the server; a
-  Windows-built `node_modules` folder can contain platform-specific native
-  binaries that don't run on Hostinger's Linux environment, and it would
-  bloat the ZIP by hundreds of MB for nothing.
-- `.next/` — build output. hPanel's `npm run build` regenerates it.
-- `.env` — **never zip this.** Every value in it belongs in hPanel's
-  environment variables (§2.3), not in the uploaded package.
-- `.git/` if present locally — irrelevant to a ZIP deploy either way.
+Before you push anywhere, it's worth a last look at `git log -p | grep -i
+"password\|secret\|api_key"` (or a tool like gitleaks/trufflehog) — the
+working tree was checked for secrets before the initial commit (nothing found
+beyond one intentionally-public sandbox literal already gated by a production
+safety check), but a second look before the first push costs nothing and
+catches anything since.
 
-Everything else — `src/`, `public/`, `scripts/`, `package.json`,
-`package-lock.json`, `next.config.mjs`, `tsconfig.json`, `.nvmrc`, etc. — goes
-in. `package-lock.json` specifically must be included (§1: it is what makes
-"it built successfully last time" mean anything on hPanel's `npm install`).
-
-```bash
-# From taxiq/, macOS/Linux/Git-Bash:
-zip -r ../taxiq-deploy.zip . -x "node_modules/*" -x ".next/*" -x ".env" -x ".git/*"
-```
-
-On Windows without a `zip` command available, use Explorer's "Compress to
-ZIP" on the `taxiq/` folder contents (select the files *inside* `taxiq/`, not
-the `taxiq/` folder itself, so `package.json` sits at the ZIP's root) after
-manually deleting/excluding `node_modules/`, `.next/`, and `.env` from what
-you select.
-
-### 2.2 Create the Node.js website entry
+### 2.1 Create the Node.js website entry
 
 1. hPanel → **Websites** → **Add Website** → **Node.js**.
-2. Choose **Upload ZIP** (not "Connect a GitHub repository" — this project
-   deploys manually by design, see above). Upload `taxiq-deploy.zip` from §2.1.
-3. **Node.js version**: select **22** from the dropdown, matching `engines.node`
+2. Choose **Connect a GitHub repository** (not ZIP upload — ZIP means re-uploading
+   by hand on every change; GitHub connect gives you a redeploy button and a log).
+   Authorize Hostinger's GitHub App if this is the first time, then pick the
+   repository and branch (`main`) pushed in §2.0.
+3. **Application root**: point it at the `taxiq/` subdirectory — the repo root
+   is a monorepo containing `docs/`, `db/`, etc. alongside it; hPanel needs the
+   directory that actually contains `package.json`.
+4. **Node.js version**: select **22** from the dropdown, matching `engines.node`
    in `package.json`.
-4. **Startup file**: leave as the default entry hPanel expects for `npm start`
+5. **Startup file**: leave as the default entry hPanel expects for `npm start`
    (it reads `package.json`'s `"start"` script — do not point it at a specific
    `.js` file).
-5. **Install command**: `npm install` (default).
-6. **Build command**: `npm run build` (default — this triggers Next.js's
+6. **Install command**: `npm install` (default).
+7. **Build command**: `npm run build` (default — this triggers Next.js's
    `prebuild` hook, which runs `write-build-info.mjs` automatically; nothing
    extra to configure).
 
@@ -101,7 +84,7 @@ without `DB_*` set will still succeed (there's no DB call at build time in this
 app) but the app will fail at runtime until they're set anyway. Setting them
 first avoids a wasted first deploy.
 
-### 2.3 Environment variables
+### 2.2 Environment variables
 
 hPanel → your site → **Node.js app** → **Settings & Redeploy** → **Environment
 variables**. Add each one below. **Changes require a redeploy to take effect**
@@ -144,7 +127,7 @@ Not needed: anything Supabase/Stripe/OpenAI/Gemini/Anthropic/Perplexity/GA/AdSen
 — all removed in Phase 4, none referenced in `src/`. Do not re-add without a
 consumer.
 
-### 2.4 Domain and SSL
+### 2.3 Domain and SSL
 
 1. hPanel → **Websites** → your site → **Domains** → map `taxiq.africa` (and
    `www.taxiq.africa` if used) to this website entry. If the domain's
@@ -156,22 +139,21 @@ consumer.
 3. Force HTTPS: hPanel's SSL panel usually has an "force HTTPS" toggle; enable
    it so `http://` requests redirect.
 
-### 2.5 Deploy
+### 2.4 Deploy
 
 1. Click **Deploy** (or **Save & Deploy**) on the Node.js app page.
 2. Watch the deployment log in hPanel (**Node.js app** → the log panel, or
    **Deployments** tab depending on hPanel version).
 
-**Redeploying a later change**: there is no "redeploy" button that pulls new
-code, because there is no connected repo to pull from. Repeat §2.1 (rebuild,
-re-zip) and re-upload the new ZIP through the same **Upload ZIP** flow. This
-is the real cost of the no-GitHub decision — budget a few minutes of manual
-work per deploy, every time.
+**Redeploying a later change**: `git push` to the connected branch, then click
+**Redeploy** in hPanel (or enable auto-deploy-on-push if hPanel offers it).
+No re-zipping, no manual re-upload — this is the whole point of the GitHub
+connection over a ZIP upload.
 
 **What a successful log looks like**, roughly:
 
 ```
-Extracting uploaded archive...
+Cloning repository...
 Installing dependencies...
   npm install
   added 700 packages in 25s
@@ -179,7 +161,7 @@ Running build command...
   npm run build
   > taxiq@0.1.0 prebuild
   > node scripts/write-build-info.mjs
-  [build-info] wrote src/generated/build-info.json (version=nogit-xxxxxxxxxx, source=fallback-no-git)
+  [build-info] wrote src/generated/build-info.json (version=a1b2c3d, source=git)
   > taxiq@0.1.0 build
   > next build
   ▲ Next.js 15.x
@@ -199,13 +181,13 @@ Starting application...
 Application is running.
 ```
 
-### 2.6 The three most likely failure messages, and their fixes
+### 2.5 The three most likely failure messages, and their fixes
 
 | Log message (approximate) | Cause | Fix |
 |---|---|---|
-| `Module not found: Can't resolve 'X'` or `npm ERR! missing script` during install/build | `package-lock.json` out of sync with `package.json`, or the ZIP was built from the wrong directory — `package.json` must sit at the ZIP's root, not one level down inside a `taxiq/` folder | Re-check what §2.1's ZIP actually contains (unzip it locally and look). Locally run `npm install` and re-zip with the resulting lockfile if it changed |
-| `Type error: ...` or `Failed to compile` during `next build` | A real TypeScript or ESLint error — these are enabled (§1), so the build fails loudly instead of shipping broken code silently | Fix the type/lint error locally (`cd taxiq && npm run build`), re-zip, re-upload. Do not disable the checks to unblock a deploy |
-| App builds but the site shows a 502/503, or the log shows the app exiting immediately after "Starting application..." | Almost always a missing/wrong required env var — most commonly `DB_HOST`/`DB_PASSWORD` wrong, or `APP_ORIGIN` unset (the app refuses mutating requests without it, and some code paths read it at startup) | Check the env var table in §2.3 against what's actually set in hPanel. Fix, save, redeploy (env var changes require a redeploy to take effect) |
+| `Module not found: Can't resolve 'X'` or `npm ERR! missing script` during install/build | `package-lock.json` out of sync with `package.json`, or the **application root** was set to the repo root instead of `taxiq/` | Confirm the app root points at the directory containing this `package.json`. Locally run `npm install` and commit the resulting lockfile if it changed |
+| `Type error: ...` or `Failed to compile` during `next build` | A real TypeScript or ESLint error — these are enabled (§1), so the build fails loudly instead of shipping broken code silently | Fix the type/lint error locally (`cd taxiq && npm run build`), commit, push, redeploy. Do not disable the checks to unblock a deploy |
+| App builds but the site shows a 502/503, or the log shows the app exiting immediately after "Starting application..." | Almost always a missing/wrong required env var — most commonly `DB_HOST`/`DB_PASSWORD` wrong, or `APP_ORIGIN` unset (the app refuses mutating requests without it, and some code paths read it at startup) | Check the env var table in §2.2 against what's actually set in hPanel. Fix, save, redeploy (env var changes require a redeploy to take effect) |
 
 If the log shows something not covered above, hPanel's failure-message guide
 is the next place to check: <https://www.hostinger.com/support/fix-failed-to-build-application-error-hostinger-node-js/>.
@@ -227,7 +209,7 @@ with Node and `mysql2` installed, over Hostinger's remote MySQL access.
    (Hostinger auto-prefixes both with your account ID, e.g. `u000000000_taxiq`
    / `u000000000_taxiq`), set a password, and grant that user full privileges
    on that database. This is what `DB_NAME`, `DB_USER`, and the value you set
-   for `DB_PASSWORD` in §2.3 actually refer to — nothing later in this
+   for `DB_PASSWORD` in §2.2 actually refer to — nothing later in this
    document creates them for you.
 1. hPanel → **Databases** → **Remote MySQL** → add your current IP address (or
    a range, if your IP changes). Hostinger-managed MySQL is not open to the
@@ -297,49 +279,36 @@ a Backblaze B2 bucket, with objects older than 14 days pruned automatically.
 A failed upload is a failed run — it exits non-zero rather than silently
 leaving only a local copy.
 
-**This does not run on Hostinger, and it is not automated. You run it by
-hand.** Two reasons converge on this: Cloud Startup gives no confirmed way to
-run an arbitrary scheduled script (see the unverified list, item 7), and this
-project has deliberately chosen not to use GitHub or any third-party CI to
-fill that gap. If Hostinger support later confirms a Cron Jobs feature that
-can run an arbitrary Node script with its own dependencies, that becomes the
-place to automate this — `backup-db.mjs` does not care who invokes it. Until
-then:
-
-**Run this yourself, on a cadence you actually keep to.** The honest
-trade-off: this is more reliable than nothing, and less reliable than a
-scheduler that runs whether or not a human remembers. Recommended minimum —
-**before every deploy** (§3.2 already requires this for migrations) **and at
-least once a week regardless.** Consider a standing personal reminder
-(phone, calendar) rather than trusting memory alone; a backup strategy that
-depends on nobody forgetting is the same failure mode this section exists to
-avoid.
-
-```bash
-DB_HOST=srv0000.hstgr.io DB_PORT=3306 DB_NAME=u000000000_taxiq \
-DB_USER=u000000000_taxiq DB_PASSWORD='...' \
-BACKUP_RCLONE_REMOTE='b2:taxiq-backups/mysql' \
-node db/scripts/backup-db.mjs
-```
-
-Confirm it printed `[backup] done.` — not just `dump complete`, which only
-means the local file was written; `done` means the B2 upload also succeeded.
+**This does not run on Hostinger.** Cloud Startup gives no confirmed way to
+run an arbitrary scheduled script (see the unverified list, item 7). It runs
+as a **nightly GitHub Actions workflow** (`.github/workflows/backup.yml`),
+which installs `mysql-client` and `rclone` fresh on a clean runner every
+night and reaches Hostinger's MySQL over the same remote-MySQL access set up
+in §3.1. If Hostinger support later confirms a Cron Jobs feature that can run
+an arbitrary Node script with its own dependencies, point it at the same
+script instead — `backup-db.mjs` does not care who invokes it.
 
 ### 4.2 One-time setup
 
 1. **Backblaze B2**: create a bucket (e.g. `taxiq-backups`), create an
    application key scoped to just that bucket, note the `keyID` and
    `applicationKey`.
-2. **rclone, on whatever machine you'll run backups from**: `rclone config`,
-   create a remote named `b2` of type `b2`, paste in the `keyID` /
-   `applicationKey` from step 1. Confirm with `rclone lsd b2:taxiq-backups`.
-3. Set `BACKUP_RCLONE_REMOTE=b2:taxiq-backups/mysql` (and the `DB_*` values)
-   as real environment variables or a local, gitignored `.env` you source
-   before running §4.1's command — never typed inline where shell history
-   could keep the password.
-4. Confirm your machine's IP is in hPanel's **Remote MySQL** allowlist
-   (§3.1) — a single home/office IP is stable, so this is a one-time add, not
-   the moving-target problem a CI runner's rotating IPs would have been.
+2. **GitHub repo secrets** (Settings → Secrets and variables → Actions):
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` — the same
+     production values as §2.2, entered separately here (GitHub Actions
+     cannot read hPanel's env vars)
+   - `BACKUP_RCLONE_REMOTE` — `b2:taxiq-backups/mysql`
+   - `B2_ACCOUNT_ID`, `B2_APPLICATION_KEY` — the B2 key from step 1
+   - `NTFY_TOPIC_URL` — e.g. `https://ntfy.sh/taxiq-alerts-<random-suffix>`
+     (pick a random, hard-to-guess topic name — ntfy.sh topics are public by
+     default)
+3. Add remote MySQL access for **GitHub Actions' IP ranges** in hPanel (§3.1)
+   — GitHub-hosted runners use rotating IPs from published ranges, not one
+   fixed address; check whether hPanel's Remote MySQL allowlist accepts a
+   CIDR range or requires a specific IP, since this affects whether the
+   workflow can reach the database at all. **This is unverified against
+   Hostinger's actual UI — check hPanel directly before relying on it**, and
+   see the ask-support list if it does not accept ranges.
 
 ### 4.3 Retention
 
@@ -422,13 +391,11 @@ resolves to the deployed app). At go-live:
    the server still responding needs to be caught, and a plain up/down check
    might not distinguish "server unreachable" from "server up but returned an
    error".
-4. Point alerting at either **email** (whatever address should receive
-   downtime pages) or **ntfy.sh** (create a topic at
-   `https://ntfy.sh/taxiq-alerts-<random-suffix>` — pick a random,
-   hard-to-guess name, since ntfy.sh topics are public by default). Backups
-   run manually now (§4.1), so there is no automated backup-failure alert to
-   share this channel with — this uptime alert is the only automated
-   notification this project has.
+4. Point alerting at either:
+   - **Email** — whatever address should receive downtime pages, or
+   - **ntfy.sh** — reuse the same topic from §4.2's backup-failure alerts
+     (`NTFY_TOPIC_URL`), or a separate one if you want backup failures and
+     uptime failures distinguishable at a glance.
 
 ### 5.3 Request logging
 
@@ -438,11 +405,9 @@ own request log — `GET /path 200 in Nms` — appears there by default, no extr
 config needed). Whether hPanel **retains** these logs past the current session
 or rotates/discards them, and for how long, **is not stated in Hostinger's
 documentation** — see the unverified list. Do not assume request logs are
-queryable after a redeploy. Since backups now run manually from a local
-machine (§4.1) rather than on a third-party CI runner, the backup script's own
-terminal output is the only record of a given run — copy or screenshot it
-somewhere durable if a backup run needs to be provable later, since nothing
-else keeps that log for you.
+queryable after a redeploy; the GitHub Actions backup workflow's own run logs
+(kept by GitHub, not Hostinger, for 90 days by default) are a more durable
+place to look for anything backup-related.
 
 ---
 
@@ -488,9 +453,9 @@ the next retry.
 
 ## 7. Pre-launch checklist (rule g)
 
-- [ ] All required env vars set in hPanel (§2.3) — `DB_*`, `TRUSTED_PROXY_COUNT`, `APP_ORIGIN`, `MAIL_*`
+- [ ] All required env vars set in hPanel (§2.2) — `DB_*`, `TRUSTED_PROXY_COUNT`, `APP_ORIGIN`, `MAIL_*`
 - [ ] Migrations applied to production database (§3), **preceded by a dump** (§3.2)
-- [ ] SSL certificate issued and valid for `taxiq.africa`, HTTPS forced (§2.4)
+- [ ] SSL certificate issued and valid for `taxiq.africa`, HTTPS forced (§2.3)
 - [ ] Sitemap reachable at `https://taxiq.africa/sitemap.xml` (built in Phase 10 — confirm it resolves post-deploy, since it wasn't checked against the live domain before now)
 - [ ] `/healthz` returns `200 {"ok":true,...}` against the live domain
 - [ ] Off-platform backup has been taken **and restored** against real Hostinger remote MySQL + real B2 (§4.4's "gap to close" — the local Docker rehearsal is not sufficient on its own for go-live)
@@ -498,7 +463,7 @@ the next retry.
 - [ ] Demo/seed accounts (`db/scripts/seed-demo-users.mjs` output, if run against production) removed, or clearly labelled as demo in the UI if intentionally kept
 - [ ] Answer correctness (`is_correct` and equivalent fields) confirmed absent from the client bundle — see §7.1
 - [ ] External uptime monitor configured against `https://taxiq.africa/healthz` with alerting (§5.2)
-- [ ] `MAIL_*` configured so password resets actually email instead of logging (§2.3) — `AUTH_ALLOW_CONSOLE_MAIL` must be unset
+- [ ] `MAIL_*` configured so password resets actually email instead of logging (§2.2) — `AUTH_ALLOW_CONSOLE_MAIL` must be unset
 
 ### 7.1 Verifying answer correctness is absent from the client bundle
 
@@ -532,9 +497,10 @@ until support confirms it in writing.
 | 4 | Build memory or time limit | **UNVERIFIED** | No stated cap found. Only knowable by watching a real build in hPanel's log |
 | 5 | Entry-process / concurrent-request limit (brief states "40") | **UNVERIFIED** | Not found in Hostinger's published Cloud Startup limits |
 | 6 | Request timeout in front of the Node app | **UNVERIFIED** | Matters for any slow route (bulk imports, large PDF generation) |
-| 7 | Does Cloud Startup expose a Cron Jobs feature that can run an arbitrary Node script with its own dependencies? | **UNVERIFIED — new in Phase 11** | If yes, the manual backup step (§4.1) could run unattended on a real schedule instead of depending on a human remembering. This is now the main reason this question is worth asking |
+| 7 | Does Cloud Startup expose a Cron Jobs feature that can run an arbitrary Node script with its own dependencies? | **UNVERIFIED — new in Phase 11** | If yes, the nightly backup (§4.1) could run natively on Hostinger instead of GitHub Actions. Not required — GitHub Actions works today — but worth knowing |
 | 8 | Is a redeploy zero-downtime, or is there a gap where the app is unreachable? | **UNVERIFIED — new in Phase 11** | Directly shapes whether §6.1's maintenance-window caution is necessary or overcautious |
-| 9 | How long does hPanel retain the Node.js app's runtime log output? | **UNVERIFIED — new in Phase 11** | Affects whether request logs (§5.3) are useful for anything beyond the current session |
+| 9 | Does the Remote MySQL allowlist (§3.1, §4.2) accept CIDR ranges, or only single IPs? | **UNVERIFIED — new in Phase 11** | GitHub Actions runners don't have one fixed IP; if only single IPs are accepted, the nightly backup workflow cannot reach the database at all and needs a different approach (self-hosted runner, or a Hostinger-native cron if #7 turns out to exist) |
+| 10 | How long does hPanel retain the Node.js app's runtime log output? | **UNVERIFIED — new in Phase 11** | Affects whether request logs (§5.3) are useful for anything beyond the current session |
 
 ### Exact questions to ask Hostinger support
 
@@ -555,5 +521,8 @@ until support confirms it in writing.
 7. "When a Node.js app is redeployed, is the previous version still serving
    traffic until the new one is ready, or is there a window where the site is
    unreachable?"
-8. "How long are a Node.js app's runtime logs retained in hPanel, and is
+8. "Does the Remote MySQL access allowlist accept CIDR ranges, or only
+   individual IP addresses? GitHub Actions' hosted runners use rotating IPs
+   from a published range, not a single fixed address."
+9. "How long are a Node.js app's runtime logs retained in hPanel, and is
    there a way to export or query them after a redeploy?"
