@@ -231,8 +231,6 @@ export default function UpgradeClient() {
   const [submitted, setSubmitted] = useState(false);
 
   const tier = TIERS.find((t) => t.id === selectedTier)!;
-  const price = billing === 'annual' ? tier.annualUSD : tier.monthlyUSD * 12;
-  const displayPrice = billing === 'annual' ? Math.round(tier.annualUSD / 12) : tier.monthlyUSD;
   const savings = Math.round(
     ((tier.monthlyUSD * 12 - tier.annualUSD) / (tier.monthlyUSD * 12)) * 100
   );

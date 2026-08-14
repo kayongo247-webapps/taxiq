@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import {
   BarChart,
   Bar,
@@ -22,7 +22,6 @@ const MUTED = '#6b7280';
 const DANGER = '#ef4444';
 const WARNING = '#f59e0b';
 const SUCCESS = '#22c55e';
-const CHART_BG = 'transparent';
 
 // ─── Tooltip ──────────────────────────────────────────────────────────────────
 const CustomTooltip = ({ active, payload, label, unit = '' }: any) => {
