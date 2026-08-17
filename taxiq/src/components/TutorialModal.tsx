@@ -12,6 +12,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import ToolIcon from './ui/ToolIcon';
+import LiveTryIt, { type InteractiveTryIt } from './LiveTryIt';
 
 export interface TutorialStep {
   title: string;
@@ -38,6 +39,13 @@ export interface TutorialData {
   steps: TutorialStep[];
   scenarios: ExampleScenario[];
   references: string[];
+  /**
+   * When set, the Example Scenarios tab opens with a live "Try it yourself"
+   * calculator wired to the real rates engine, above the static scenarios.
+   * Tools whose maths does not reduce to a single figure (planners, quizzes)
+   * simply omit it and keep the read-only examples.
+   */
+  interactive?: InteractiveTryIt;
 }
 
 interface TutorialModalProps {
@@ -175,7 +183,7 @@ export default function TutorialModal({ data, isOpen, onClose }: TutorialModalPr
                   d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                 />
               </svg>
-              Download PDF
+              Download notes
             </button>
             <button
               onClick={onClose}
@@ -332,6 +340,17 @@ export default function TutorialModal({ data, isOpen, onClose }: TutorialModalPr
           {/* Example Scenarios */}
           {activeTab === 'examples' && (
             <div className="p-6 flex flex-col gap-5">
+              {/* Live "Try it yourself" — runs the real engine (when the tool
+                  reduces to a single figure). Static scenarios follow as
+                  reference below it. */}
+              {data.interactive && <LiveTryIt spec={data.interactive} />}
+
+              {data.scenarios.length > 0 && (
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Worked examples
+                </p>
+              )}
+
               {/* Scenario selector */}
               <div className="flex gap-2 flex-wrap">
                 {data.scenarios.map((sc, i) => (

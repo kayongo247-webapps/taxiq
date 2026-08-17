@@ -134,6 +134,7 @@ export const PAYE_TUTORIAL: TutorialData = {
     'RSSB Law No. 45/2010 — Social Security Contributions',
     'RRA Official Website: www.rra.gov.rw',
   ],
+  interactive: { kind: 'paye', initialGross: 350000 },
 };
 
 export const VAT_TUTORIAL: TutorialData = {
@@ -239,6 +240,7 @@ export const VAT_TUTORIAL: TutorialData = {
     'RRA EBM Regulations 2013',
     'RRA Official Website: www.rra.gov.rw',
   ],
+  interactive: { kind: 'vat', initialAmount: 118000, initialDirection: 'inclusive' },
 };
 
 export const CIT_TUTORIAL: TutorialData = {
@@ -342,6 +344,7 @@ export const CIT_TUTORIAL: TutorialData = {
     'RRA Capital Allowances Schedule 2026',
     'RRA Official Website: www.rra.gov.rw',
   ],
+  interactive: { kind: 'cit', initialProfit: 10000000, initialRegime: 'standard' },
 };
 
 export const WHT_TUTORIAL: TutorialData = {
